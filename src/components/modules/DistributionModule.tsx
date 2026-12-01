@@ -169,7 +169,6 @@ export function DistributionModule() {
   const tiles = [
     { label: 'Distributors', value: String(distList.length) },
     { label: 'Deliveries', value: String(deliveries.length) },
-    { label: 'In transit', value: String(deliveries.filter((d) => d.status === 'In transit').length) },
     { label: 'Delivered', value: String(deliveries.filter((d) => d.status === 'Delivered').length) },
   ];
 
@@ -200,7 +199,7 @@ export function DistributionModule() {
         </div>
       )}
 
-      <TileGrid tiles={tiles} />
+      <TileGrid tiles={tiles} columns={3} />
 
       <SectionLabel margin="0 0 8px">Distributors</SectionLabel>
       <div style={{ borderTop: '2px solid var(--color-divider)', marginBottom: 24 }}>
