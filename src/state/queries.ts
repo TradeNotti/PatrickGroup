@@ -207,6 +207,19 @@ export function useRecordLedgerEntry() {
   });
 }
 
+export function useUpdateLedgerEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: number; account: string; debit: number; credit: number; memo?: string; date?: string }) =>
+      api.patch(`/ledger?id=${input.id}`, { account: input.account, debit: input.debit, credit: input.credit, memo: input.memo, date: input.date }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['ledger'] });
+      qc.invalidateQueries({ queryKey: ['finance-summary'] });
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
 export function useDeleteLedgerEntry() {
   const qc = useQueryClient();
   return useMutation({
