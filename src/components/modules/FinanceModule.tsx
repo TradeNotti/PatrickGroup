@@ -21,7 +21,6 @@ export function FinanceModule() {
   const [memo, setMemo] = useState('');
   const [date, setDate] = useState(todayStr());
 
-  const maxRevenue = summary ? Math.max(1, ...summary.monthlyRevenue.map((m) => m.revenue)) : 1;
   const balanced = ledger ? Math.abs(ledger.totalDebit - ledger.totalCredit) < 0.01 : true;
   const amountN = parseFloat(amount) || 0;
   const canSave = debitAccount.trim() && creditAccount.trim() && amountN > 0 && date;
@@ -47,26 +46,6 @@ export function FinanceModule() {
           { label: 'Net profit', value: moneyM(summary.netProfit) },
         ] : []}
       />
-
-      <SectionLabel>Revenue by month</SectionLabel>
-      {summary && summary.monthlyRevenue.length === 0 ? (
-        <div style={{ fontSize: 13, color: MUT_50, marginBottom: 24 }}>No sales recorded yet.</div>
-      ) : (
-        <>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 120, padding: '8px 0 0', borderBottom: '2px solid var(--color-divider)', marginBottom: 6 }}>
-            {summary?.monthlyRevenue.map((b, idx) => (
-              <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
-                <div style={{ width: '100%', height: `${Math.max(4, (b.revenue / maxRevenue) * 100)}%`, background: 'var(--color-accent)' }} />
-              </div>
-            ))}
-          </div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-            {summary?.monthlyRevenue.map((b, idx) => (
-              <div key={idx} style={{ flex: 1, textAlign: 'center', fontSize: 10, color: MUT_55 }}>{b.m}</div>
-            ))}
-          </div>
-        </>
-      )}
 
       {canEdit && (
         <div style={{ border: '1px solid var(--color-divider)', background: 'var(--color-surface)', padding: 12, marginBottom: 22 }}>
