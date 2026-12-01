@@ -39,7 +39,7 @@ export function DeleteButton({ onConfirm, label = 'record' }: { onConfirm: () =>
           onClick={confirm}
           aria-label={`Confirm delete ${label}`}
           title="Confirm delete"
-          style={{ background: 'var(--color-accent)', color: '#fff', border: 'none', width: 22, height: 22, padding: 0, fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)', border: 'none', width: 22, height: 22, padding: 0, fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
         >
           ✓
         </button>

@@ -1,26 +1,54 @@
-/* Nzei theme overrides on top of the Modernist design system:
-   amber accent (final color after the red -> green -> yellow iterations),
-   and a class-based dark theme that forces every dark/black word or number
-   to white while keeping text on solid accent fills dark for contrast. */
+/* Nzei brand theme on top of the Modernist design system — see the Nzei
+   Brand Guidelines (Vol 001, Nov 2026): Botanical Olive Green + Golden
+   Harvest as the primary pair, Abhaya Libre for the wordmark, Montserrat
+   for everything else, and a softened radius that echoes the logo's
+   organic "bubble" mark instead of Modernist's sharp 0px corners. */
+@import url('https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --color-accent: #d99e00;
-  --color-accent-100: #fdf6e3; --color-accent-200: #fbe9b0; --color-accent-300: #f7d873;
-  --color-accent-400: #efc02a; --color-accent-500: #d99e00; --color-accent-600: #b98600;
-  --color-accent-700: #946a00; --color-accent-800: #6f5000; --color-accent-900: #4d3800;
-  --color-accent-2: #d99e00;
-  --color-accent-2-100: #fdf6e3; --color-accent-2-200: #fbe9b0; --color-accent-2-300: #f7d873;
-  --color-accent-2-400: #efc02a; --color-accent-2-500: #d99e00; --color-accent-2-600: #b98600;
-  --color-accent-2-700: #946a00; --color-accent-2-800: #6f5000; --color-accent-2-900: #4d3800;
+  --color-bg: #faf6ec;
+  --color-surface: #efe4cc;
+  --color-text: #2b3122;
+  --color-divider: color-mix(in srgb, #2b3122 38%, transparent);
+
+  --color-accent: #f1bf43;
+  --color-accent-ink: #2b3122;
+  --color-accent-100: #fdf6e3; --color-accent-200: #fbe9b7; --color-accent-300: #f7d978;
+  --color-accent-400: #f3cc5c; --color-accent-500: #f1bf43; --color-accent-600: #d4a62e;
+  --color-accent-700: #a87f20; --color-accent-800: #7c5c16; --color-accent-900: #4f3a0c;
+
+  --color-accent-2: #d98b45;
+  --color-accent-2-100: #fcf1e6; --color-accent-2-200: #f8dcb8; --color-accent-2-300: #efbd82;
+  --color-accent-2-400: #e5a160; --color-accent-2-500: #d98b45; --color-accent-2-600: #b86f30;
+  --color-accent-2-700: #8f5624; --color-accent-2-800: #663d19; --color-accent-2-900: #3d2510;
+
+  --color-neutral-100: #f6f1e4; --color-neutral-200: #ece4cf; --color-neutral-300: #dcd1ae;
+  --color-neutral-400: #c2b78c; --color-neutral-500: #a39871; --color-neutral-600: #827a5a;
+  --color-neutral-700: #645e45; --color-neutral-800: #454131; --color-neutral-900: #2b2920;
+
+  --font-heading: "Montserrat", system-ui, sans-serif;
+  --font-heading-weight: 800;
+  --font-body: "Montserrat", system-ui, sans-serif;
+  --font-display: "Abhaya Libre", Georgia, serif;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #2b2920 14%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, #2b2920 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #2b2920 22%, transparent);
 }
 
 .pa-dark {
-  --color-bg: #17150f; --color-surface: #241f14; --color-text: #ffffff;
+  --color-bg: #1c2116; --color-surface: #2d3a21; --color-text: #ffffff;
   --color-divider: color-mix(in srgb, #ffffff 26%, transparent);
-  --color-neutral-100: #2a2519; --color-neutral-200: #332d1f; --color-neutral-300: #0c0b08;
-  --color-neutral-700: #e4cf8a; --color-neutral-800: #ffffff;
+  --color-neutral-100: #2d3a21; --color-neutral-200: #3a4a2a; --color-neutral-300: #141810;
+  --color-neutral-700: #e8d9a0; --color-neutral-800: #ffffff;
 }
-.pa-dark .tag-neutral { background: #332d1f; color: #ffffff; }
-.pa-dark .tag-accent { background: #3a2f0a; color: #ffe08a; }
+.pa-dark .tag-neutral { background: #3a4a2a; color: #ffffff; }
+.pa-dark .tag-accent { background: #4a3a0a; color: #ffe08a; }
+.pa-dark .tag-accent-2 { background: #4a2f16; color: #ffc896; }
 .pa-dark .tag-outline { background: transparent; color: #ffffff; border-color: #ffffff; }
 .pa-dark .text-muted { color: #ffffff; }
 
@@ -31,15 +59,15 @@
 .pa-dark .table th, .pa-dark .table td, .pa-dark .field label, .pa-dark .btn-secondary,
 .pa-dark .dialog, .pa-dark .dialog-title, .pa-dark .dialog-body { color: #ffffff; }
 .pa-dark .input, .pa-dark select, .pa-dark option, .pa-dark textarea {
-  color: #ffffff; background: #241f14; border-color: color-mix(in srgb, #ffffff 34%, transparent);
+  color: #ffffff; background: #2d3a21; border-color: color-mix(in srgb, #ffffff 34%, transparent);
 }
 .pa-dark .input::placeholder { color: color-mix(in srgb, #ffffff 55%, transparent); }
-.pa-dark option { background: #241f14; }
+.pa-dark option { background: #2d3a21; }
 .pa-dark .btn-secondary { background: transparent; border-color: #ffffff; }
-.pa-dark .dialog { background: #241f14; }
+.pa-dark .dialog { background: #2d3a21; }
 
-/* keep text dark only where it sits on a solid yellow fill (white would be unreadable) */
-.pa-dark .btn-primary, .pa-dark .btn-primary * { color: #201e1d !important; }
-.pa-dark .seg-opt:has(input:checked), .pa-dark .seg-opt:has(input:checked) * { color: #201e1d !important; }
-.pa-app .btn-primary { color: #201e1d !important; }
-.pa-app .seg-opt:has(input:checked) { color: #201e1d !important; }
+/* keep text dark only where it sits on a solid gold fill (white would be unreadable) */
+.pa-dark .btn-primary, .pa-dark .btn-primary * { color: var(--color-accent-ink) !important; }
+.pa-dark .seg-opt:has(input:checked), .pa-dark .seg-opt:has(input:checked) * { color: var(--color-accent-ink) !important; }
+.pa-app .btn-primary { color: var(--color-accent-ink) !important; }
+.pa-app .seg-opt:has(input:checked) { color: var(--color-accent-ink) !important; }

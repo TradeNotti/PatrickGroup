@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import nzeiLogo from '../assets/nzei-logo.png';
 import { useAuth } from '../state/useAuth';
 
 export function LoginScreen() {
@@ -13,7 +14,10 @@ export function LoginScreen() {
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 24 }}>
-      <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, marginBottom: 4 }}>Nzei</div>
+      <img src={nzeiLogo} alt="Nzei" style={{ height: 76, width: 'auto', marginBottom: 14 }} />
+      <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14, color: 'var(--color-accent-700)', marginBottom: 10 }}>
+        Asili ya Ladha
+      </div>
       <div style={{ fontSize: 13, color: 'color-mix(in srgb, var(--color-text) 55%, transparent)', marginBottom: 24 }}>
         Sign in to the management system
       </div>
