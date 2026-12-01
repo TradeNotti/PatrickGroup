@@ -1,6 +1,7 @@
 /* Modernist — design-system tokens and component classes.
-   Ported from the Claude Design "Modernist" bundle (_ds/modernist.../styles.css). */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap');
+   Ported from the Claude Design "Modernist" bundle (_ds/modernist.../styles.css).
+   Font loading and all brand-specific token values live in theme.css, which
+   loads after this file and overrides these defaults. */
 
 :root {
   --color-bg: #f3f2f2;
