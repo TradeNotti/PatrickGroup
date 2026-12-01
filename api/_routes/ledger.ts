@@ -23,6 +23,36 @@ async function handler(req: Req, res: Res) {
     });
   }
 
+  if (req.method === 'PATCH') {
+    const id = Number(new URL(req.url ?? '/', 'http://x').searchParams.get('id'));
+    if (!id) return sendJson(res, 400, { error: 'id is required' });
+
+    const body = await readJsonBody<{ account?: string; debit?: number; credit?: number; memo?: string; date?: string }>(req);
+    const account = String(body.account || '').trim();
+    const debit = Number(body.debit) || 0;
+    const credit = Number(body.credit) || 0;
+    const memo = String(body.memo || '').trim() || null;
+    if (!account) return sendJson(res, 400, { error: 'account is required' });
+    if (debit < 0 || credit < 0) return sendJson(res, 400, { error: 'debit and credit must not be negative' });
+    if (!(debit > 0) && !(credit > 0)) return sendJson(res, 400, { error: 'enter a debit or credit amount' });
+    if (debit > 0 && credit > 0) return sendJson(res, 400, { error: 'a ledger row is either a debit or a credit, not both' });
+
+    let entryDate: Date | null = null;
+    if (body.date) {
+      entryDate = new Date(body.date);
+      if (isNaN(entryDate.getTime())) return sendJson(res, 400, { error: 'invalid date' });
+    }
+
+    const pool = db();
+    const result = await pool.query(
+      `update ledger_entries set account = $1, debit = $2, credit = $3, memo = $4, entry_date = coalesce($5, entry_date)
+       where id = $6`,
+      [account, debit, credit, memo, entryDate, id],
+    );
+    if (result.rowCount === 0) return sendJson(res, 404, { error: 'not found' });
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (req.method === 'DELETE') {
     const id = Number(new URL(req.url ?? '/', 'http://x').searchParams.get('id'));
     if (!id) return sendJson(res, 400, { error: 'id is required' });

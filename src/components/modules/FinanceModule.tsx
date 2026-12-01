@@ -1,18 +1,104 @@
 import { useState } from 'react';
 import { MUT_50, MUT_55 } from '../../lib/colors';
 import { money, moneyM, todayStr } from '../../lib/format';
-import { useDeleteLedgerEntry, useFinanceSummary, useLedger, useRecordLedgerEntry } from '../../state/queries';
+import { useDeleteLedgerEntry, useFinanceSummary, useLedger, useRecordLedgerEntry, useUpdateLedgerEntry } from '../../state/queries';
 import { useRole } from '../../state/role';
 import { DeleteButton } from '../ui/DeleteButton';
 import { SectionLabel } from '../ui/SectionLabel';
 import { TileGrid } from '../ui/TileGrid';
 import { Tag } from '../ui/Tag';
+import { PencilIcon } from '../icons';
+import type { LedgerEntry } from '../../types';
+
+function dateInputValue(iso: string) {
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+function LedgerRow({ entry, canEdit }: { entry: LedgerEntry; canEdit: boolean }) {
+  const updateEntry = useUpdateLedgerEntry();
+  const deleteEntry = useDeleteLedgerEntry();
+  const [editing, setEditing] = useState(false);
+  const [account, setAccount] = useState(entry.account);
+  const [debit, setDebit] = useState(entry.debit ? String(entry.debit) : '');
+  const [credit, setCredit] = useState(entry.credit ? String(entry.credit) : '');
+  const [memo, setMemo] = useState(entry.memo ?? '');
+  const [date, setDate] = useState(dateInputValue(entry.entry_date));
+
+  function startEdit() {
+    setAccount(entry.account);
+    setDebit(entry.debit ? String(entry.debit) : '');
+    setCredit(entry.credit ? String(entry.credit) : '');
+    setMemo(entry.memo ?? '');
+    setDate(dateInputValue(entry.entry_date));
+    setEditing(true);
+  }
+
+  function save() {
+    const debitN = parseFloat(debit) || 0;
+    const creditN = parseFloat(credit) || 0;
+    if (!account.trim() || (!(debitN > 0) && !(creditN > 0)) || (debitN > 0 && creditN > 0)) return;
+    updateEntry.mutate(
+      { id: entry.id, account: account.trim(), debit: debitN, credit: creditN, memo: memo.trim() || undefined, date },
+      { onSuccess: () => setEditing(false) },
+    );
+  }
+
+  if (editing) {
+    return (
+      <tr>
+        <td><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ fontSize: 12 }} /></td>
+        <td>
+          <input className="input" value={account} onChange={(e) => setAccount(e.target.value)} style={{ fontSize: 13, marginBottom: 4 }} />
+          <input className="input" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Memo" style={{ fontSize: 12 }} />
+        </td>
+        <td style={{ textAlign: 'right' }}>
+          <input
+            className="input" type="number" value={debit}
+            onChange={(e) => { setDebit(e.target.value); if (e.target.value) setCredit(''); }}
+            style={{ textAlign: 'right', fontSize: 13 }}
+          />
+        </td>
+        <td style={{ textAlign: 'right' }}>
+          <input
+            className="input" type="number" value={credit}
+            onChange={(e) => { setCredit(e.target.value); if (e.target.value) setDebit(''); }}
+            style={{ textAlign: 'right', fontSize: 13 }}
+          />
+        </td>
+        {canEdit && (
+          <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+            <button onClick={save} disabled={!account.trim() || !((parseFloat(debit) || 0) > 0 || (parseFloat(credit) || 0) > 0)} className="btn btn-primary" style={{ padding: '4px 10px', fontSize: 12 }}>Save</button>
+            <button onClick={() => setEditing(false)} className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 12, marginLeft: 6 }}>Cancel</button>
+          </td>
+        )}
+      </tr>
+    );
+  }
+
+  return (
+    <tr>
+      <td style={{ fontSize: 12, color: MUT_55, whiteSpace: 'nowrap' }}>{new Date(entry.entry_date).toLocaleDateString()}</td>
+      <td style={{ fontWeight: 600 }}>{entry.account}{entry.memo && <div style={{ fontWeight: 400, fontSize: 11, color: MUT_55 }}>{entry.memo}</div>}</td>
+      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{entry.debit ? money(entry.debit) : '—'}</td>
+      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{entry.credit ? money(entry.credit) : '—'}</td>
+      {canEdit && (
+        <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+            <button onClick={startEdit} aria-label="Edit ledger entry" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: MUT_55, display: 'flex' }}>
+              <PencilIcon />
+            </button>
+            <DeleteButton label="ledger entry" onConfirm={() => deleteEntry.mutate(entry.id)} />
+          </div>
+        </td>
+      )}
+    </tr>
+  );
+}
 
 export function FinanceModule() {
   const { data: summary } = useFinanceSummary();
   const { data: ledger } = useLedger();
   const recordEntry = useRecordLedgerEntry();
-  const deleteEntry = useDeleteLedgerEntry();
   const { canEdit } = useRole();
 
   const [debitAccount, setDebitAccount] = useState('');
@@ -92,15 +178,7 @@ export function FinanceModule() {
               <tr><th>Date</th><th>Account</th><th style={{ textAlign: 'right' }}>Debit</th><th style={{ textAlign: 'right' }}>Credit</th>{canEdit && <th></th>}</tr>
             </thead>
             <tbody>
-              {ledger?.entries.map((j) => (
-                <tr key={j.id}>
-                  <td style={{ fontSize: 12, color: MUT_55, whiteSpace: 'nowrap' }}>{new Date(j.entry_date).toLocaleDateString()}</td>
-                  <td style={{ fontWeight: 600 }}>{j.account}</td>
-                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{j.debit ? money(j.debit) : '—'}</td>
-                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{j.credit ? money(j.credit) : '—'}</td>
-                  {canEdit && <td style={{ textAlign: 'right' }}><DeleteButton label="ledger entry" onConfirm={() => deleteEntry.mutate(j.id)} /></td>}
-                </tr>
-              ))}
+              {ledger?.entries.map((j) => <LedgerRow key={j.id} entry={j} canEdit={canEdit} />)}
               <tr style={{ borderTop: '2px solid var(--color-divider)' }}>
                 <td></td>
                 <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: 12 }}>Total</td>
