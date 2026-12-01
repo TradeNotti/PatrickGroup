@@ -34,7 +34,7 @@ export function HomeScreen({ range, setRange, onOpenEntry }: Props) {
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 2 }}>
         <h3 style={{ margin: 0 }}>Today's overview</h3>
       </div>
-      <div style={{ fontSize: 12, color: MUT_55, marginBottom: 12 }}>Patrick Group</div>
+      <div style={{ fontSize: 12, color: MUT_55, marginBottom: 12 }}>Nzei</div>
 
       <Segmented
         name="rng"

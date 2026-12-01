@@ -1,4 +1,4 @@
-# Patrick Group — Management System
+# Nzei — Management System
 
 A real, database-backed management app for a Tanzanian sunflower-oil
 business, built from a Claude Design handoff bundle (an exported `.dc.html`
