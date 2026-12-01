@@ -32,7 +32,7 @@ export function HomeScreen({ range, setRange, onOpenEntry }: Props) {
   return (
     <div style={{ padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 2 }}>
-        <h3 style={{ margin: 0 }}>Today's overview</h3>
+        <h3 style={{ margin: 0 }}>{range === 'month' ? "This month's overview" : "This week's overview"}</h3>
       </div>
       <div style={{ fontSize: 12, color: MUT_55, marginBottom: 12 }}>Nzei</div>
 
@@ -40,7 +40,6 @@ export function HomeScreen({ range, setRange, onOpenEntry }: Props) {
         name="rng"
         style={{ marginBottom: 16 }}
         options={[
-          { label: 'Today', checked: range === 'today', onChange: () => setRange('today') },
           { label: 'This week', checked: range === 'week', onChange: () => setRange('week') },
           { label: 'This month', checked: range === 'month', onChange: () => setRange('month') },
         ]}
