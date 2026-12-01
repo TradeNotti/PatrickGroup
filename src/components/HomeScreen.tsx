@@ -31,10 +31,9 @@ export function HomeScreen({ range, setRange, onOpenEntry }: Props) {
 
   return (
     <div style={{ padding: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 2 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
         <h3 style={{ margin: 0 }}>{range === 'month' ? "This month's overview" : "This week's overview"}</h3>
       </div>
-      <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 13, color: 'var(--color-accent-700)', marginBottom: 12 }}>Asili ya Ladha</div>
 
       <Segmented
         name="rng"
