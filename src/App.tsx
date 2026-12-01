@@ -25,7 +25,7 @@ function AppShell() {
   const [roleIdx, setRoleIdx] = useState(0);
   const [tab, setTab] = useState<Tab>('home');
   const [module, setModule] = useState<ModuleKey | null>(null);
-  const [range, setRange] = useState<Range>('today');
+  const [range, setRange] = useState<Range>('week');
   const [showEntry, setShowEntry] = useState(false);
 
   const role = ROLES[roleIdx];
