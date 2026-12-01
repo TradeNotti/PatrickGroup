@@ -1,14 +1,12 @@
 import { MUT_50 } from '../../lib/colors';
 import { money } from '../../lib/format';
-import { useDashboard, useDeleteSale, useSales } from '../../state/queries';
+import { useDeleteSale, useSales } from '../../state/queries';
 import { useRole } from '../../state/role';
 import { DeleteButton } from '../ui/DeleteButton';
 import { SectionLabel } from '../ui/SectionLabel';
-import { TileGrid } from '../ui/TileGrid';
 import { Tag } from '../ui/Tag';
 
 export function SalesModule({ onOpenEntry }: { onOpenEntry: () => void }) {
-  const { data: today } = useDashboard('today');
   const { data: orders } = useSales(15);
   const deleteSale = useDeleteSale();
   const { canEdit } = useRole();
@@ -18,13 +16,6 @@ export function SalesModule({ onOpenEntry }: { onOpenEntry: () => void }) {
       {canEdit && (
         <button onClick={onOpenEntry} className="btn btn-primary btn-block" style={{ margin: '0 0 18px' }}>+ Record a sale</button>
       )}
-
-      <TileGrid
-        tiles={[
-          { label: 'Sales today', value: today ? money(today.sales) : '—' },
-          { label: 'Orders today', value: today ? String(today.orders) : '—' },
-        ]}
-      />
 
       <SectionLabel margin="0 0 8px">Recent orders</SectionLabel>
       <div style={{ borderTop: '2px solid var(--color-divider)' }}>
