@@ -272,3 +272,52 @@ textarea.input { min-height: 90px; resize: vertical; }
     box-shadow: none;
   }
 }
+
+/* Signed-in shell: this is the one that actually needs to look like a
+   different device class, not just a smaller or bigger version of the
+   same phone card. On a phone it's full-bleed with a bottom tab bar
+   (unchanged from .pa-app/.pa-frame's own phone behavior above). On
+   tablet and desktop it drops the floating card entirely: a persistent
+   sidebar (like a real desktop web app) beside a content column that
+   gets wider at each breakpoint, using the screen instead of shrinking
+   a phone mockup into the middle of it. */
+.pa-app.pa-authed {
+  padding: 0;
+  align-items: stretch;
+  background: var(--color-bg);
+}
+.pa-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+}
+.pa-content { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.pa-page { height: 100%; }
+.pa-sidebar { display: none; }
+
+@media (min-width: 768px) {
+  .pa-mobile-only { display: none; }
+  .pa-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 236px;
+    flex-shrink: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding: 20px 14px;
+    background: var(--color-surface);
+    border-right: 2px solid var(--color-divider);
+  }
+  .pa-content { padding: 36px 32px; }
+  .pa-page { max-width: 640px; margin: 0 auto; height: auto; min-height: 100%; }
+}
+@media (min-width: 1024px) {
+  .pa-sidebar { width: 268px; padding: 28px 18px; }
+  .pa-content { padding: 44px 48px; }
+  .pa-page { max-width: 760px; }
+}
