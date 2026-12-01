@@ -14,7 +14,7 @@ export function LoginScreen() {
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 24 }}>
-      <img src={nzeiLogo} alt="Nzei" style={{ height: 76, width: 'auto', marginBottom: 14 }} />
+      <img src={nzeiLogo} alt="Nzei" style={{ height: 44, width: 'auto', alignSelf: 'flex-start', marginBottom: 14 }} />
       <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14, color: 'var(--color-accent-700)', marginBottom: 10 }}>
         Asili ya Ladha
       </div>
