@@ -23,8 +23,9 @@ export function LoginScreen() {
       </div>
       <form onSubmit={onSubmit}>
         <div className="field" style={{ marginBottom: 12 }}>
-          <label>Password</label>
+          <label htmlFor="login-password">Password</label>
           <input
+            id="login-password"
             className="input"
             type="password"
             autoFocus

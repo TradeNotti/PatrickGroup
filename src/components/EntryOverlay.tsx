@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { MUT_50, MUT_55 } from '../lib/colors';
 import { money, todayStr } from '../lib/format';
 import { useDistributors, useRecordSale, useSales } from '../state/queries';
@@ -12,6 +12,7 @@ function isToday(iso: string): boolean {
 }
 
 export function EntryOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const uid = useId();
   const recordSale = useRecordSale();
   const { data: sales } = useSales(15);
   const { data: distributors } = useDistributors();
@@ -52,7 +53,7 @@ export function EntryOverlay({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <div style={{ position: 'absolute', inset: 0, background: 'var(--color-bg)', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 16px 12px', borderBottom: '2px solid var(--color-divider)' }}>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--color-accent)', display: 'flex' }}>
+        <button onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--color-accent)', display: 'flex' }}>
           <ChevronLeftLgIcon />
         </button>
         <div>
@@ -63,35 +64,35 @@ export function EntryOverlay({ open, onClose }: { open: boolean; onClose: () => 
 
       <div style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
         <div className="field" style={{ marginBottom: 14 }}>
-          <label>Product</label>
-          <input className="input" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="e.g. Sunflower Oil 20L" />
+          <label htmlFor={`${uid}-product`}>Product</label>
+          <input id={`${uid}-product`} className="input" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="e.g. Sunflower Oil 20L" />
         </div>
 
         <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
           <div className="field" style={{ flex: 1 }}>
-            <label>Quantity (units)</label>
-            <input className="input" type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" />
+            <label htmlFor={`${uid}-qty`}>Quantity (units)</label>
+            <input id={`${uid}-qty`} className="input" type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" />
           </div>
           <div className="field" style={{ flex: 1 }}>
-            <label>Unit price (TSh)</label>
-            <input className="input" type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0" />
+            <label htmlFor={`${uid}-price`}>Unit price (TSh)</label>
+            <input id={`${uid}-price`} className="input" type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0" />
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
           <div className="field" style={{ flex: 2 }}>
-            <label>Customer</label>
-            <input className="input" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Name" />
+            <label htmlFor={`${uid}-customer`}>Customer</label>
+            <input id={`${uid}-customer`} className="input" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Name" />
           </div>
           <div className="field" style={{ flex: 1 }}>
-            <label>Date</label>
-            <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <label htmlFor={`${uid}-date`}>Date</label>
+            <input id={`${uid}-date`} className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
         </div>
 
         <div className="field" style={{ marginBottom: 14 }}>
-          <label>Distributor (optional)</label>
-          <select className="input" value={distributorId} onChange={(e) => setDistributorId(e.target.value)}>
+          <label htmlFor={`${uid}-distributor`}>Distributor (optional)</label>
+          <select id={`${uid}-distributor`} className="input" value={distributorId} onChange={(e) => setDistributorId(e.target.value)}>
             <option value="">None</option>
             {distributors?.map((d) => (
               <option key={d.id} value={d.id}>{d.name}</option>
@@ -103,6 +104,7 @@ export function EntryOverlay({ open, onClose }: { open: boolean; onClose: () => 
           <label>Payment</label>
           <Segmented
             name="pay"
+            ariaLabel="Payment"
             options={[
               { label: 'Cash', checked: pay === 'Cash', onChange: () => setPay('Cash') },
               { label: 'Credit', checked: pay === 'Credit', onChange: () => setPay('Credit') },
@@ -112,8 +114,8 @@ export function EntryOverlay({ open, onClose }: { open: boolean; onClose: () => 
 
         {pay === 'Credit' && (
           <div className="field" style={{ marginTop: 12 }}>
-            <label>Payment period (days)</label>
-            <input className="input" type="number" inputMode="numeric" value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="e.g. 10" />
+            <label htmlFor={`${uid}-terms`}>Payment period (days)</label>
+            <input id={`${uid}-terms`} className="input" type="number" inputMode="numeric" value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="e.g. 10" />
             <div style={{ fontSize: 11, color: MUT_55, marginTop: 4 }}>Due {termsN > 0 ? `in ${termsN} days` : 'on receipt'}</div>
           </div>
         )}

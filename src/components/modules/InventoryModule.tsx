@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { MUT_50 } from '../../lib/colors';
 import { todayStr } from '../../lib/format';
 import { useDeleteInventoryMovement, useInventoryItems, useInventoryMovements, useRecordMovement } from '../../state/queries';
 import { useRole } from '../../state/role';
 import { DeleteButton } from '../ui/DeleteButton';
+import { FormError } from '../ui/FormError';
 import { SectionLabel } from '../ui/SectionLabel';
 import { Segmented } from '../ui/Segmented';
 import { Tag } from '../ui/Tag';
 
 export function InventoryModule() {
+  const uid = useId();
   const { data: items } = useInventoryItems();
   const { data: moves } = useInventoryMovements(15);
   const recordMovement = useRecordMovement();
@@ -38,16 +40,17 @@ export function InventoryModule() {
           </div>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
             <div className="field" style={{ flex: 2 }}>
-              <label>Item</label>
-              <input className="input" value={item} onChange={(e) => setItem(e.target.value)} placeholder="e.g. Oil 20L" />
+              <label htmlFor={`${uid}-item`}>Item</label>
+              <input id={`${uid}-item`} className="input" value={item} onChange={(e) => setItem(e.target.value)} placeholder="e.g. Oil 20L" />
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label>Qty</label>
-              <input className="input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" />
+              <label htmlFor={`${uid}-qty`}>Qty</label>
+              <input id={`${uid}-qty`} className="input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" />
             </div>
           </div>
           <Segmented
             name="invdir"
+            ariaLabel="Movement direction"
             style={{ marginBottom: 10 }}
             options={[
               { label: 'In', checked: direction === 'In', onChange: () => setDirection('In') },
@@ -55,11 +58,12 @@ export function InventoryModule() {
             ]}
           />
           <div className="field" style={{ marginBottom: 10 }}>
-            <label>Date</label>
-            <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <label htmlFor={`${uid}-date`}>Date</label>
+            <input id={`${uid}-date`} className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
-          <button onClick={save} disabled={!item.trim() || !(parseFloat(qty) > 0) || !date} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-            Save movement
+          <FormError show={recordMovement.isError} />
+          <button onClick={save} disabled={!item.trim() || !(parseFloat(qty) > 0) || !date || recordMovement.isPending} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+            {recordMovement.isPending ? 'Saving…' : 'Save movement'}
           </button>
         </div>
       )}
@@ -93,7 +97,7 @@ export function InventoryModule() {
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 13 }}>
               {m.direction === 'In' ? '+' : '−'}{m.qty.toLocaleString('en-US')}
             </div>
-            {canEdit && <DeleteButton label="movement" onConfirm={() => deleteMovement.mutate(m.id)} />}
+            {canEdit && <DeleteButton label="movement" onConfirm={() => deleteMovement.mutate(m.id)} pending={deleteMovement.isPending} failed={deleteMovement.isError} />}
           </div>
         ))}
       </div>

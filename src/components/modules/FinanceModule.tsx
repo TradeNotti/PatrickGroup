@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { MUT_50, MUT_55 } from '../../lib/colors';
 import { money, moneyM, todayStr } from '../../lib/format';
 import { useDeleteLedgerEntry, useFinanceSummary, useLedger, useRecordLedgerEntry, useUpdateLedgerEntry } from '../../state/queries';
 import { useRole } from '../../state/role';
 import { DeleteButton } from '../ui/DeleteButton';
+import { FormError } from '../ui/FormError';
 import { SectionLabel } from '../ui/SectionLabel';
 import { TileGrid } from '../ui/TileGrid';
 import { Tag } from '../ui/Tag';
@@ -45,33 +46,42 @@ function LedgerRow({ entry, canEdit }: { entry: LedgerEntry; canEdit: boolean })
 
   if (editing) {
     return (
-      <tr>
-        <td><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ fontSize: 12 }} /></td>
-        <td>
-          <input className="input" value={account} onChange={(e) => setAccount(e.target.value)} style={{ fontSize: 13, marginBottom: 4 }} />
-          <input className="input" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Memo" style={{ fontSize: 12 }} />
-        </td>
-        <td style={{ textAlign: 'right' }}>
-          <input
-            className="input" type="number" value={debit}
-            onChange={(e) => { setDebit(e.target.value); if (e.target.value) setCredit(''); }}
-            style={{ textAlign: 'right', fontSize: 13 }}
-          />
-        </td>
-        <td style={{ textAlign: 'right' }}>
-          <input
-            className="input" type="number" value={credit}
-            onChange={(e) => { setCredit(e.target.value); if (e.target.value) setDebit(''); }}
-            style={{ textAlign: 'right', fontSize: 13 }}
-          />
-        </td>
-        {canEdit && (
-          <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-            <button onClick={save} disabled={!account.trim() || !((parseFloat(debit) || 0) > 0 || (parseFloat(credit) || 0) > 0)} className="btn btn-primary" style={{ padding: '4px 10px', fontSize: 12 }}>Save</button>
-            <button onClick={() => setEditing(false)} className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 12, marginLeft: 6 }}>Cancel</button>
+      <>
+        <tr>
+          <td><input aria-label="Date" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ fontSize: 12 }} /></td>
+          <td>
+            <input aria-label="Account" className="input" value={account} onChange={(e) => setAccount(e.target.value)} style={{ fontSize: 13, marginBottom: 4 }} />
+            <input aria-label="Memo" className="input" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Memo" style={{ fontSize: 12 }} />
           </td>
+          <td style={{ textAlign: 'right' }}>
+            <input
+              aria-label="Debit" className="input" type="number" value={debit}
+              onChange={(e) => { setDebit(e.target.value); if (e.target.value) setCredit(''); }}
+              style={{ textAlign: 'right', fontSize: 13 }}
+            />
+          </td>
+          <td style={{ textAlign: 'right' }}>
+            <input
+              aria-label="Credit" className="input" type="number" value={credit}
+              onChange={(e) => { setCredit(e.target.value); if (e.target.value) setDebit(''); }}
+              style={{ textAlign: 'right', fontSize: 13 }}
+            />
+          </td>
+          {canEdit && (
+            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+              <button onClick={save} disabled={!account.trim() || !((parseFloat(debit) || 0) > 0 || (parseFloat(credit) || 0) > 0) || updateEntry.isPending} className="btn btn-primary" style={{ padding: '4px 10px', fontSize: 12 }}>
+                {updateEntry.isPending ? 'Saving…' : 'Save'}
+              </button>
+              <button onClick={() => setEditing(false)} className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 12, marginLeft: 6 }}>Cancel</button>
+            </td>
+          )}
+        </tr>
+        {updateEntry.isError && (
+          <tr>
+            <td colSpan={canEdit ? 5 : 4}><FormError show message="Could not save this entry — check the fields and try again." /></td>
+          </tr>
         )}
-      </tr>
+      </>
     );
   }
 
@@ -87,7 +97,7 @@ function LedgerRow({ entry, canEdit }: { entry: LedgerEntry; canEdit: boolean })
             <button onClick={startEdit} aria-label="Edit ledger entry" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: MUT_55, display: 'flex' }}>
               <PencilIcon />
             </button>
-            <DeleteButton label="ledger entry" onConfirm={() => deleteEntry.mutate(entry.id)} />
+            <DeleteButton label="ledger entry" onConfirm={() => deleteEntry.mutate(entry.id)} pending={deleteEntry.isPending} failed={deleteEntry.isError} />
           </div>
         </td>
       )}
@@ -96,6 +106,7 @@ function LedgerRow({ entry, canEdit }: { entry: LedgerEntry; canEdit: boolean })
 }
 
 export function FinanceModule() {
+  const uid = useId();
   const { data: summary } = useFinanceSummary();
   const { data: ledger } = useLedger();
   const recordEntry = useRecordLedgerEntry();
@@ -140,30 +151,31 @@ export function FinanceModule() {
           </div>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
             <div className="field" style={{ flex: 1 }}>
-              <label>Debit account</label>
-              <input className="input" value={debitAccount} onChange={(e) => setDebitAccount(e.target.value)} placeholder="e.g. Utilities expense" />
+              <label htmlFor={`${uid}-debit-account`}>Debit account</label>
+              <input id={`${uid}-debit-account`} className="input" value={debitAccount} onChange={(e) => setDebitAccount(e.target.value)} placeholder="e.g. Utilities expense" />
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label>Credit account</label>
-              <input className="input" value={creditAccount} onChange={(e) => setCreditAccount(e.target.value)} placeholder="e.g. Cash" />
+              <label htmlFor={`${uid}-credit-account`}>Credit account</label>
+              <input id={`${uid}-credit-account`} className="input" value={creditAccount} onChange={(e) => setCreditAccount(e.target.value)} placeholder="e.g. Cash" />
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
             <div className="field" style={{ flex: 1 }}>
-              <label>Amount (TSh)</label>
-              <input className="input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
+              <label htmlFor={`${uid}-amount`}>Amount (TSh)</label>
+              <input id={`${uid}-amount`} className="input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label>Date</label>
-              <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <label htmlFor={`${uid}-date`}>Date</label>
+              <input id={`${uid}-date`} className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
           </div>
           <div className="field" style={{ marginBottom: 10 }}>
-            <label>Memo</label>
-            <input className="input" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Optional" />
+            <label htmlFor={`${uid}-memo`}>Memo</label>
+            <input id={`${uid}-memo`} className="input" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Optional" />
           </div>
-          <button onClick={save} disabled={!canSave} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-            Save entry
+          <FormError show={recordEntry.isError} />
+          <button onClick={save} disabled={!canSave || recordEntry.isPending} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+            {recordEntry.isPending ? 'Saving…' : 'Save entry'}
           </button>
         </div>
       )}
@@ -173,21 +185,23 @@ export function FinanceModule() {
         <div style={{ fontSize: 13, color: MUT_50 }}>No ledger entries yet — record a sale, purchase, payment, or an entry above.</div>
       ) : (
         <>
-          <table className="table">
-            <thead>
-              <tr><th>Date</th><th>Account</th><th style={{ textAlign: 'right' }}>Debit</th><th style={{ textAlign: 'right' }}>Credit</th>{canEdit && <th></th>}</tr>
-            </thead>
-            <tbody>
-              {ledger?.entries.map((j) => <LedgerRow key={j.id} entry={j} canEdit={canEdit} />)}
-              <tr style={{ borderTop: '2px solid var(--color-divider)' }}>
-                <td></td>
-                <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: 12 }}>Total</td>
-                <td style={{ textAlign: 'right', fontFamily: 'var(--font-heading)', fontWeight: 800, whiteSpace: 'nowrap' }}>{money(ledger?.totalDebit ?? 0)}</td>
-                <td style={{ textAlign: 'right', fontFamily: 'var(--font-heading)', fontWeight: 800, whiteSpace: 'nowrap' }}>{money(ledger?.totalCredit ?? 0)}</td>
-                {canEdit && <td></td>}
-              </tr>
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="table" style={{ minWidth: 560 }}>
+              <thead>
+                <tr><th>Date</th><th>Account</th><th style={{ textAlign: 'right' }}>Debit</th><th style={{ textAlign: 'right' }}>Credit</th>{canEdit && <th></th>}</tr>
+              </thead>
+              <tbody>
+                {ledger?.entries.map((j) => <LedgerRow key={j.id} entry={j} canEdit={canEdit} />)}
+                <tr style={{ borderTop: '2px solid var(--color-divider)' }}>
+                  <td></td>
+                  <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: 12 }}>Total</td>
+                  <td style={{ textAlign: 'right', fontFamily: 'var(--font-heading)', fontWeight: 800, whiteSpace: 'nowrap' }}>{money(ledger?.totalDebit ?? 0)}</td>
+                  <td style={{ textAlign: 'right', fontFamily: 'var(--font-heading)', fontWeight: 800, whiteSpace: 'nowrap' }}>{money(ledger?.totalCredit ?? 0)}</td>
+                  {canEdit && <td></td>}
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div style={{ marginTop: 10 }}>
             <Tag cls={balanced ? 'tag-accent' : 'tag-outline'}>{balanced ? 'Debits = Credits · balanced' : 'Ledger out of balance'}</Tag>
           </div>
