@@ -82,12 +82,15 @@ export function CreditScreen() {
         amount={dialogCustomer ? money(dialogCustomer.balance) : ''}
         date={paymentDate}
         onDateChange={setPaymentDate}
-        onCancel={() => { setDialogCustomer(null); setPaymentDate(todayStr()); }}
+        pending={recordPayment.isPending}
+        failed={recordPayment.isError}
+        onCancel={() => { setDialogCustomer(null); setPaymentDate(todayStr()); recordPayment.reset(); }}
         onConfirm={() => {
           if (!dialogCustomer || !paymentDate) return;
-          recordPayment.mutate({ customerId: dialogCustomer.id, amount: dialogCustomer.balance, date: paymentDate });
-          setDialogCustomer(null);
-          setPaymentDate(todayStr());
+          recordPayment.mutate(
+            { customerId: dialogCustomer.id, amount: dialogCustomer.balance, date: paymentDate },
+            { onSuccess: () => { setDialogCustomer(null); setPaymentDate(todayStr()); } },
+          );
         }}
       />
     </div>

@@ -36,7 +36,7 @@ export function SalesModule({ onOpenEntry }: { onOpenEntry: () => void }) {
                 {o.pay === 'Credit' ? `Credit · ${o.terms}d` : 'Cash'}
               </Tag>
             </div>
-            {canEdit && <DeleteButton label="sale" onConfirm={() => deleteSale.mutate(o.id)} />}
+            {canEdit && <DeleteButton label="sale" onConfirm={() => deleteSale.mutate(o.id)} pending={deleteSale.isPending} failed={deleteSale.isError} />}
           </div>
         ))}
       </div>

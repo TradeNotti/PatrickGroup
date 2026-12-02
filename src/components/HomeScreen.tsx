@@ -37,6 +37,7 @@ export function HomeScreen({ range, setRange, onOpenEntry }: Props) {
 
       <Segmented
         name="rng"
+        ariaLabel="Date range"
         style={{ marginBottom: 16 }}
         options={[
           { label: 'This week', checked: range === 'week', onChange: () => setRange('week') },
@@ -48,7 +49,7 @@ export function HomeScreen({ range, setRange, onOpenEntry }: Props) {
         <button onClick={onOpenEntry} className="btn btn-primary btn-block" style={{ margin: '0 0 14px' }}>+ Record a sale</button>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--color-divider)', border: '1px solid var(--color-divider)', marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 1, background: 'var(--color-divider)', border: '1px solid var(--color-divider)', marginBottom: 24 }}>
         {isLoading
           ? Array.from({ length: 8 }).map((_, i) => <div key={i} style={{ background: 'var(--color-bg)', padding: '13px 12px', minHeight: 62 }} />)
           : metrics.map((m, i) => (

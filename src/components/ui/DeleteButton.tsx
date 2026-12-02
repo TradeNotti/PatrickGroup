@@ -5,7 +5,7 @@ import { TrashIcon } from '../icons';
 // Requires two taps: first tap swaps the icon for an inline Yes/No prompt,
 // second tap on Yes actually deletes. Auto-cancels after a few seconds so a
 // stray first tap can't leave a live "delete?" button lying around.
-export function DeleteButton({ onConfirm, label = 'record' }: { onConfirm: () => void; label?: string }) {
+export function DeleteButton({ onConfirm, label = 'record', pending = false, failed = false }: { onConfirm: () => void; label?: string; pending?: boolean; failed?: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,8 +58,13 @@ export function DeleteButton({ onConfirm, label = 'record' }: { onConfirm: () =>
   return (
     <button
       onClick={ask}
-      aria-label={`Delete ${label}`}
-      style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: MUT_55, display: 'flex', flexShrink: 0 }}
+      disabled={pending}
+      aria-label={failed ? `Delete ${label} failed — tap to try again` : `Delete ${label}`}
+      title={failed ? 'Delete failed — try again' : undefined}
+      style={{
+        background: 'none', border: 'none', padding: 4, cursor: pending ? 'default' : 'pointer',
+        color: failed ? 'var(--color-accent)' : MUT_55, opacity: pending ? 0.5 : 1, display: 'flex', flexShrink: 0,
+      }}
     >
       <TrashIcon />
     </button>

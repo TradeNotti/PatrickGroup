@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { MUT_50, MUT_55 } from '../../lib/colors';
 import { todayStr } from '../../lib/format';
 import { useAddDistributor, useDeleteDelivery, useDeleteDistributor, useDeliveries, useDistributors, useRecordDelivery } from '../../state/queries';
 import { useRole } from '../../state/role';
 import { ChevronLeftIcon, ChevronRightLgIcon } from '../icons';
 import { DeleteButton } from '../ui/DeleteButton';
+import { FormError } from '../ui/FormError';
 import { SectionLabel } from '../ui/SectionLabel';
 import { TileGrid } from '../ui/TileGrid';
 import { Tag } from '../ui/Tag';
@@ -13,6 +14,7 @@ import type { Distributor } from '../../types';
 const STATUS_TAG: Record<string, string> = { Delivered: 'tag-neutral', 'In transit': 'tag-accent', Loading: 'tag-outline' };
 
 function DeliveryForm({ distributorId, onSaved }: { distributorId?: number; onSaved?: () => void }) {
+  const uid = useId();
   const recordDelivery = useRecordDelivery();
   const { canEdit } = useRole();
   const [route, setRoute] = useState('');
@@ -37,30 +39,31 @@ function DeliveryForm({ distributorId, onSaved }: { distributorId?: number; onSa
       </div>
       <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
         <div className="field" style={{ flex: 1 }}>
-          <label>Route</label>
-          <input className="input" value={route} onChange={(e) => setRoute(e.target.value)} placeholder="e.g. Dar — Central" />
+          <label htmlFor={`${uid}-route`}>Route</label>
+          <input id={`${uid}-route`} className="input" value={route} onChange={(e) => setRoute(e.target.value)} placeholder="e.g. Dar — Central" />
         </div>
         <div className="field" style={{ flex: 1 }}>
-          <label>Driver</label>
-          <input className="input" value={driver} onChange={(e) => setDriver(e.target.value)} placeholder="Name" />
+          <label htmlFor={`${uid}-driver`}>Driver</label>
+          <input id={`${uid}-driver`} className="input" value={driver} onChange={(e) => setDriver(e.target.value)} placeholder="Name" />
         </div>
       </div>
       <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
         <div className="field" style={{ flex: 1 }}>
-          <label>Status</label>
-          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <label htmlFor={`${uid}-status`}>Status</label>
+          <select id={`${uid}-status`} className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option>In transit</option>
             <option>Delivered</option>
             <option>Loading</option>
           </select>
         </div>
         <div className="field" style={{ flex: 1 }}>
-          <label>Date</label>
-          <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <label htmlFor={`${uid}-date`}>Date</label>
+          <input id={`${uid}-date`} className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
       </div>
-      <button onClick={save} disabled={!route.trim() || !driver.trim() || !date} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-        Save delivery
+      <FormError show={recordDelivery.isError} />
+      <button onClick={save} disabled={!route.trim() || !driver.trim() || !date || recordDelivery.isPending} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+        {recordDelivery.isPending ? 'Saving…' : 'Save delivery'}
       </button>
     </div>
   );
@@ -81,7 +84,7 @@ function DeliveryList({ distributorId }: { distributorId?: number }) {
             <div style={{ fontSize: 11, color: MUT_50 }}>{d.driver} · {new Date(d.created_at).toLocaleDateString()}</div>
           </div>
           <Tag cls={STATUS_TAG[d.status] || 'tag-neutral'}>{d.status}</Tag>
-          {canEdit && <DeleteButton label="delivery" onConfirm={() => deleteDelivery.mutate(d.id)} />}
+          {canEdit && <DeleteButton label="delivery" onConfirm={() => deleteDelivery.mutate(d.id)} pending={deleteDelivery.isPending} failed={deleteDelivery.isError} />}
         </div>
       ))}
     </div>
@@ -111,6 +114,7 @@ function DistributorDetail({ distributor, onBack }: { distributor: Distributor; 
 }
 
 export function DistributionModule() {
+  const uid = useId();
   const { data: distributors } = useDistributors();
   const { data: allDeliveries } = useDeliveries();
   const addDistributor = useAddDistributor();
@@ -150,21 +154,22 @@ export function DistributionModule() {
             Add distributor
           </div>
           <div className="field" style={{ marginBottom: 10 }}>
-            <label>Name</label>
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Kariakoo Bulk Traders" />
+            <label htmlFor={`${uid}-name`}>Name</label>
+            <input id={`${uid}-name`} className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Kariakoo Bulk Traders" />
           </div>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
             <div className="field" style={{ flex: 1 }}>
-              <label>Territory</label>
-              <input className="input" value={territory} onChange={(e) => setTerritory(e.target.value)} placeholder="Optional" />
+              <label htmlFor={`${uid}-territory`}>Territory</label>
+              <input id={`${uid}-territory`} className="input" value={territory} onChange={(e) => setTerritory(e.target.value)} placeholder="Optional" />
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label>Phone</label>
-              <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Optional" />
+              <label htmlFor={`${uid}-phone`}>Phone</label>
+              <input id={`${uid}-phone`} className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Optional" />
             </div>
           </div>
-          <button onClick={saveDistributor} disabled={!name.trim()} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-            Save distributor
+          <FormError show={addDistributor.isError} />
+          <button onClick={saveDistributor} disabled={!name.trim() || addDistributor.isPending} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+            {addDistributor.isPending ? 'Saving…' : 'Save distributor'}
           </button>
         </div>
       )}
@@ -188,7 +193,7 @@ export function DistributionModule() {
               </div>
               <ChevronRightLgIcon />
             </button>
-            {canEdit && <DeleteButton label="distributor" onConfirm={() => deleteDistributor.mutate(d.id)} />}
+            {canEdit && <DeleteButton label="distributor" onConfirm={() => deleteDistributor.mutate(d.id)} pending={deleteDistributor.isPending} failed={deleteDistributor.isError} />}
           </div>
         ))}
       </div>

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { MUT_50, MUT_55 } from '../../lib/colors';
 import { todayStr } from '../../lib/format';
 import { ArrowRightIcon } from '../icons';
 import { useDeleteProductionBatch, useProductionBatches, useRecordBatch } from '../../state/queries';
 import { useRole } from '../../state/role';
 import { DeleteButton } from '../ui/DeleteButton';
+import { FormError } from '../ui/FormError';
 import { SectionLabel } from '../ui/SectionLabel';
 
 function yieldPct(seedKg: number, oilL: number): number {
@@ -18,6 +19,7 @@ function isToday(iso: string): boolean {
 }
 
 export function ProductionModule() {
+  const uid = useId();
   const { data: batches } = useProductionBatches(20);
   const recordBatch = useRecordBatch();
   const deleteBatch = useDeleteProductionBatch();
@@ -54,24 +56,25 @@ export function ProductionModule() {
           </div>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
             <div className="field" style={{ flex: 1 }}>
-              <label>Batch</label>
-              <input className="input" value={id} onChange={(e) => setId(e.target.value)} placeholder="B-1" />
+              <label htmlFor={`${uid}-batch`}>Batch</label>
+              <input id={`${uid}-batch`} className="input" value={id} onChange={(e) => setId(e.target.value)} placeholder="B-1" />
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label>Seed (kg)</label>
-              <input className="input" type="number" value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="0" />
+              <label htmlFor={`${uid}-seed`}>Seed (kg)</label>
+              <input id={`${uid}-seed`} className="input" type="number" value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="0" />
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label>Oil (L)</label>
-              <input className="input" type="number" value={oil} onChange={(e) => setOil(e.target.value)} placeholder="0" />
+              <label htmlFor={`${uid}-oil`}>Oil (L)</label>
+              <input id={`${uid}-oil`} className="input" type="number" value={oil} onChange={(e) => setOil(e.target.value)} placeholder="0" />
             </div>
           </div>
           <div className="field" style={{ marginBottom: 10 }}>
-            <label>Date</label>
-            <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <label htmlFor={`${uid}-date`}>Date</label>
+            <input id={`${uid}-date`} className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
-          <button onClick={save} disabled={!id.trim() || !(parseFloat(seed) > 0) || !(parseFloat(oil) > 0) || !date} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-            Save batch
+          <FormError show={recordBatch.isError} />
+          <button onClick={save} disabled={!id.trim() || !(parseFloat(seed) > 0) || !(parseFloat(oil) > 0) || !date || recordBatch.isPending} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+            {recordBatch.isPending ? 'Saving…' : 'Save batch'}
           </button>
         </div>
       )}
@@ -98,23 +101,25 @@ export function ProductionModule() {
       {list.length === 0 ? (
         <div style={{ fontSize: 13, color: MUT_50 }}>No batches recorded yet.</div>
       ) : (
-        <table className="table">
-          <thead><tr><th>Batch</th><th style={{ textAlign: 'right' }}>Seeds</th><th style={{ textAlign: 'right' }}>Oil</th><th style={{ textAlign: 'right' }}>%</th>{canEdit && <th></th>}</tr></thead>
-          <tbody>
-            {list.map((b) => (
-              <tr key={b.id}>
-                <td>
-                  <div style={{ fontWeight: 600 }}>{b.batch_code}</div>
-                  <div style={{ fontWeight: 400, fontSize: 10, color: MUT_50 }}>{new Date(b.created_at).toLocaleDateString()}</div>
-                </td>
-                <td style={{ textAlign: 'right' }}>{b.seed_kg.toLocaleString('en-US')} kg</td>
-                <td style={{ textAlign: 'right' }}>{b.oil_l.toLocaleString('en-US')} L</td>
-                <td style={{ textAlign: 'right', fontWeight: 600 }}>{Math.round(yieldPct(b.seed_kg, b.oil_l))}%</td>
-                {canEdit && <td style={{ textAlign: 'right' }}><DeleteButton label="batch" onConfirm={() => deleteBatch.mutate(b.id)} /></td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="table" style={{ minWidth: 420 }}>
+            <thead><tr><th>Batch</th><th style={{ textAlign: 'right' }}>Seeds</th><th style={{ textAlign: 'right' }}>Oil</th><th style={{ textAlign: 'right' }}>%</th>{canEdit && <th></th>}</tr></thead>
+            <tbody>
+              {list.map((b) => (
+                <tr key={b.id}>
+                  <td>
+                    <div style={{ fontWeight: 600 }}>{b.batch_code}</div>
+                    <div style={{ fontWeight: 400, fontSize: 10, color: MUT_50 }}>{new Date(b.created_at).toLocaleDateString()}</div>
+                  </td>
+                  <td style={{ textAlign: 'right' }}>{b.seed_kg.toLocaleString('en-US')} kg</td>
+                  <td style={{ textAlign: 'right' }}>{b.oil_l.toLocaleString('en-US')} L</td>
+                  <td style={{ textAlign: 'right', fontWeight: 600 }}>{Math.round(yieldPct(b.seed_kg, b.oil_l))}%</td>
+                  {canEdit && <td style={{ textAlign: 'right' }}><DeleteButton label="batch" onConfirm={() => deleteBatch.mutate(b.id)} pending={deleteBatch.isPending} failed={deleteBatch.isError} /></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
