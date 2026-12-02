@@ -54,7 +54,7 @@ function AppShell() {
     return (
       <div className={dark ? 'pa-app pa-dark' : 'pa-app'}>
         <div className="pa-frame">
-          <TopBar darkLabel={darkLabel} onToggleDark={onToggleDark} roleLabel={role.label} onCycleRole={onCycleRole} />
+          <TopBar darkLabel={darkLabel} onToggleDark={onToggleDark} roleLabel={role.label} onCycleRole={onCycleRole} showLogo={false} />
           <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
             {loading ? (
               <div style={{ padding: 24, fontSize: 13, color: 'color-mix(in srgb, var(--color-text) 55%, transparent)' }}>Loading…</div>

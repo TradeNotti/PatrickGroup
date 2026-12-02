@@ -2,14 +2,14 @@ import nzeiLogo from '../assets/nzei-logo.png';
 import { ChevronDownIcon, ThemeIcon } from './icons';
 
 export function TopBar({
-  darkLabel, onToggleDark, roleLabel, onCycleRole,
+  darkLabel, onToggleDark, roleLabel, onCycleRole, showLogo = true,
 }: {
-  darkLabel: string; onToggleDark: () => void; roleLabel: string; onCycleRole: () => void;
+  darkLabel: string; onToggleDark: () => void; roleLabel: string; onCycleRole: () => void; showLogo?: boolean;
 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px 12px', borderBottom: '2px solid var(--color-divider)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-        <img src={nzeiLogo} alt="Nzei" style={{ height: 32, width: 'auto', display: 'block' }} />
+        {showLogo && <img src={nzeiLogo} alt="Nzei" style={{ height: 32, width: 'auto', display: 'block' }} />}
         <div>
           <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19, lineHeight: 1 }}>Nzei</div>
           <div style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'color-mix(in srgb, var(--color-text) 50%, transparent)', marginTop: 3 }}>Management system</div>
